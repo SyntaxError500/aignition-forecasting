@@ -1,0 +1,10 @@
+# Scoring-path dependencies ONLY — every version pinned.
+# (LLM/demo packages live in requirements-demo.txt and must never be needed
+# by run.sh.)
+pandas==2.2.2
+numpy==1.26.4
+xgboost==2.1.4
+scikit-learn==1.5.2
+scipy==1.13.1
+pyarrow==16.1.0
+holidays==0.50

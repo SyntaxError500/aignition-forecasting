@@ -1,0 +1,14 @@
+# Secrets — the repo is public; never commit keys.
+.env
+.streamlit/secrets.toml
+*_key.txt
+
+# Runtime artifacts
+output/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# NOTE: pickle/model.pkl IS committed on purpose (the grader does not retrain).
