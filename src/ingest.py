@@ -27,6 +27,9 @@ def load_raw(data_dir: str) -> pd.DataFrame:
     """Read every CSV in data_dir, map each to the canonical schema, merge."""
     paths = sorted(glob.glob(os.path.join(data_dir, "*.csv")))
     if not paths:
+        # Fallback: data may have been dropped in as an extracted zip subfolder.
+        paths = sorted(glob.glob(os.path.join(data_dir, "**", "*.csv"), recursive=True))
+    if not paths:
         raise FileNotFoundError(f"No CSV files found in {data_dir!r}")
 
     frames = []
