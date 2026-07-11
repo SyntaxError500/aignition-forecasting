@@ -65,7 +65,10 @@ PERSONA = (
     "directly to e-commerce clients."
 )
 
-GEMINI_MODEL = "gemini-2.0-flash"
+# Override with GEMINI_MODEL in the environment / .env if your key's project
+# has quota for a different model. The 2.0-flash free tier is limit:0 on some
+# projects; 2.5-flash is broadly available.
+GEMINI_MODEL = "gemini-2.5-flash"
 # Ungated instruction-tuned model — Llama models require a license click-through
 # that can silently fail.
 HF_MODEL = "mistralai/Mistral-7B-Instruct-v0.3"
@@ -126,7 +129,7 @@ It should read like a summary an account director hands a client."""
 def _gemini(prompt: str, key: str) -> str:
     import google.generativeai as genai
     genai.configure(api_key=key)
-    model = genai.GenerativeModel(GEMINI_MODEL)
+    model = genai.GenerativeModel(os.environ.get("GEMINI_MODEL", GEMINI_MODEL))
     resp = model.generate_content(prompt)
     text = (resp.text or "").strip()
     if not text:
