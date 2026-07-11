@@ -17,6 +17,48 @@ so the demo cannot crash mid-presentation.
 import json
 import os
 
+_ENV_LOADED = False
+
+
+def _load_env_file() -> None:
+    """Load key=value pairs from a project-root .env into os.environ (once).
+
+    Existing environment variables always win, so a real shell export is never
+    clobbered by the file. Uses python-dotenv when available, otherwise a
+    minimal built-in parser so the .env still works with zero extra installs.
+    """
+    global _ENV_LOADED
+    if _ENV_LOADED:
+        return
+    _ENV_LOADED = True
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env_path = os.path.join(root, ".env")
+    if not os.path.exists(env_path):
+        return
+
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(env_path, override=False)
+        return
+    except Exception:  # noqa: BLE001 — dotenv missing; fall back to manual parse
+        pass
+
+    try:
+        with open(env_path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                name, _, value = line.partition("=")
+                name = name.strip()
+                value = value.strip().strip('"').strip("'")
+                if name and name not in os.environ:
+                    os.environ[name] = value
+    except Exception as e:  # noqa: BLE001
+        print(f"[narrative] could not read .env ({type(e).__name__}: {e})")
+
+
 PERSONA = (
     "You are a senior performance marketing analyst at a top-tier digital "
     "agency. You write executive summaries that account directors present "
@@ -173,6 +215,7 @@ def _template(ctx: dict) -> str:
 
 def generate_narrative(ctx: dict) -> tuple[str, str]:
     """Returns (narrative_text, provider_used). Tries Gemini -> HF -> template."""
+    _load_env_file()
     prompt = build_prompt(ctx)
 
     key = os.environ.get("GEMINI_API_KEY")
