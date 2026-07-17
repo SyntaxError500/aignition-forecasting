@@ -41,7 +41,7 @@ def make_narrative(store: ModelStore, horizon: int,
         })
 
     trailing = store.trailing_actuals(settings.trailing_weeks)
-    opt = store.optimizer(horizon)
+    opt = store.optimizer(horizon, plan)
     cal = store.calibration
 
     ctx = build_context(

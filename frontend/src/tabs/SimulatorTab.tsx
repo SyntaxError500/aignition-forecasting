@@ -1,8 +1,8 @@
 import CurveChart from "../components/charts/CurveChart";
 import { useCachedFetch } from "../hooks/useCachedFetch";
-import { getCurves } from "../lib/api";
+import { budgetKey, postCurves } from "../lib/api";
 import { channelColor, channelLabel, moneyCompact, roas } from "../lib/format";
-import type { ChannelCurve } from "../types";
+import type { Budgets, ChannelCurve } from "../types";
 
 /** Marginal return per extra dollar from current budget to 2x — for the notes. */
 function curveNotes(curves: ChannelCurve[]) {
@@ -22,8 +22,11 @@ function curveNotes(curves: ChannelCurve[]) {
   return { best, worst };
 }
 
-export default function SimulatorTab({ horizon }: { horizon: number }) {
-  const { data, error } = useCachedFetch(`curves-${horizon}`, () => getCurves(horizon));
+export default function SimulatorTab({ horizon, budgets }: { horizon: number; budgets: Budgets }) {
+  const { data, error } = useCachedFetch(
+    `curves-${horizon}-${budgetKey(budgets)}`,
+    () => postCurves(horizon, budgets),
+  );
 
   if (error) return <div className="card">Could not load response curves: {error}</div>;
   if (!data) {

@@ -75,10 +75,22 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 /* ---- sidebar ---- */
 .sidebar {
   width: 272px;
+  min-width: 0; /* flex items default to min-width:auto, which blocks the collapse */
   flex: none;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
   padding: 24px 20px;
+  overflow: hidden;
+  transition: width 0.22s ease, padding 0.22s ease;
+}
+.sidebar.closed {
+  width: 0;
+  padding: 24px 0;
+  border-right: none;
+}
+.side-inner {
+  width: 232px; /* fixed so content never reflows during the collapse */
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -165,6 +177,20 @@ input[type="range"] { width: 100%; margin: 0; }
 }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-primary:disabled { background: #3a3020; color: #c9a86a; cursor: default; }
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--muted); color: var(--text); }
 
 /* ---- tabs ---- */
 .tabs {

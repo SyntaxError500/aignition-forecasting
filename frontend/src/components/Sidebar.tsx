@@ -5,6 +5,7 @@ const SLIDER_MIN_MULT = 0.5;
 const SLIDER_MAX_MULT = 2.0;
 
 interface Props {
+  open: boolean;
   meta: Meta | null;
   horizon: number;
   budgets: Budgets;
@@ -12,12 +13,13 @@ interface Props {
   onBudgetChange: (channel: string, value: number) => void;
 }
 
-export default function Sidebar({ meta, horizon, budgets, onHorizonChange, onBudgetChange }: Props) {
+export default function Sidebar({ open, meta, horizon, budgets, onHorizonChange, onBudgetChange }: Props) {
   const defaults = meta?.default_plans[String(horizon)] ?? {};
   const total = Object.values(budgets).reduce((a, b) => a + b, 0);
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${open ? "" : " closed"}`}>
+      <div className="side-inner">
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <div
           style={{
@@ -89,6 +91,7 @@ export default function Sidebar({ meta, horizon, budgets, onHorizonChange, onBud
           Defaults reflect each channel's spend pacing over the last four weeks.
           Move a slider to re-run the forecast.
         </p>
+      </div>
       </div>
     </aside>
   );

@@ -3,10 +3,13 @@
 from backend.app.core.state import ModelStore
 from backend.app.schemas.simulator import (ChannelCurve, CurvePoint,
                                            SimulatorResponse)
+from backend.app.services.forecast_service import resolve_plan
 
 
-def get_curves(store: ModelStore, horizon: int) -> SimulatorResponse:
-    df = store.response_curves(horizon)
+def get_curves(store: ModelStore, horizon: int,
+               budgets: dict[str, float] | None = None) -> SimulatorResponse:
+    plan = resolve_plan(store, horizon, budgets)
+    df = store.response_curves(horizon, plan)
     curves = []
     for ch, g in df.groupby("channel"):
         pts = [

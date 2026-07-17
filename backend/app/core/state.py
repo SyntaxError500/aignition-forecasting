@@ -26,8 +26,8 @@ class ModelStore:
         self.bundle = None
         self.feats: pd.DataFrame | None = None
         self._default_plans: dict[int, dict[str, float]] = {}
-        self._curves: dict[int, pd.DataFrame] = {}
-        self._optimizers: dict[int, dict] = {}
+        self._curves: dict[tuple, pd.DataFrame] = {}
+        self._optimizers: dict[tuple, dict] = {}
 
     # -- lifecycle -----------------------------------------------------------
 
@@ -63,16 +63,26 @@ class ModelStore:
     def forecast(self, horizon: int, plan: dict[str, float] | None = None) -> pd.DataFrame:
         return forecast_groups(self.bundle, self.feats, horizon, plan)
 
-    def response_curves(self, horizon: int) -> pd.DataFrame:
-        if horizon not in self._curves:
-            self._curves[horizon] = budget_sim.response_curves(self.bundle, self.feats, horizon)
-        return self._curves[horizon]
+    @staticmethod
+    def _plan_key(horizon: int, plan: dict[str, float] | None) -> tuple:
+        if plan is None:
+            return (horizon, None)
+        return (horizon, tuple(sorted((ch, round(v)) for ch, v in plan.items())))
 
-    def optimizer(self, horizon: int) -> dict:
-        if horizon not in self._optimizers:
-            self._optimizers[horizon] = budget_sim.optimize_allocation(
-                self.bundle, self.feats, horizon)
-        return self._optimizers[horizon]
+    def response_curves(self, horizon: int,
+                        plan: dict[str, float] | None = None) -> pd.DataFrame:
+        key = self._plan_key(horizon, plan)
+        if key not in self._curves:
+            self._curves[key] = budget_sim.response_curves(
+                self.bundle, self.feats, horizon, budget_plan=plan)
+        return self._curves[key]
+
+    def optimizer(self, horizon: int, plan: dict[str, float] | None = None) -> dict:
+        key = self._plan_key(horizon, plan)
+        if key not in self._optimizers:
+            self._optimizers[key] = budget_sim.optimize_allocation(
+                self.bundle, self.feats, horizon, budget_plan=plan)
+        return self._optimizers[key]
 
     def regime_shifts(self) -> pd.DataFrame:
         return anomaly.detect_regime_shifts(self.feats)

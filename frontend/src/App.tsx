@@ -16,10 +16,13 @@ export default function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [horizon, setHorizon] = useState(30);
   const [budgets, setBudgets] = useState<Budgets>({});
+  // Budgets after the debounce settles — what the data tabs actually query with.
+  const [settledBudgets, setSettledBudgets] = useState<Budgets>({});
   const [forecast, setForecast] = useState<Forecast | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>("forecast");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const debounceRef = useRef<number>();
 
   // Bootstrap: meta + default budgets for the initial horizon.
@@ -47,10 +50,10 @@ export default function App() {
   useEffect(() => {
     if (!meta) return;
     window.clearTimeout(debounceRef.current);
-    debounceRef.current = window.setTimeout(
-      () => runForecast(horizon, budgets),
-      FORECAST_DEBOUNCE_MS,
-    );
+    debounceRef.current = window.setTimeout(() => {
+      setSettledBudgets(budgets);
+      runForecast(horizon, budgets);
+    }, FORECAST_DEBOUNCE_MS);
     return () => window.clearTimeout(debounceRef.current);
   }, [meta, horizon, budgets, runForecast]);
 
@@ -72,6 +75,7 @@ export default function App() {
   return (
     <div className="shell">
       <Sidebar
+        open={sidebarOpen}
         meta={meta}
         horizon={horizon}
         budgets={budgets}
@@ -83,6 +87,8 @@ export default function App() {
           meta={meta}
           horizon={horizon}
           budgets={budgets}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((o) => !o)}
           onRerun={() => runForecast(horizon, budgets)}
         />
         <TabNav active={tab} onChange={setTab} />
@@ -90,8 +96,12 @@ export default function App() {
           {tab === "forecast" && (
             <ForecastTab meta={meta} forecast={forecast} loading={loading} horizon={horizon} />
           )}
-          {tab === "simulator" && <SimulatorTab horizon={horizon} />}
-          {tab === "allocation" && <AllocationTab horizon={horizon} />}
+          {tab === "simulator" && (
+            <SimulatorTab horizon={horizon} budgets={settledBudgets} />
+          )}
+          {tab === "allocation" && (
+            <AllocationTab horizon={horizon} budgets={settledBudgets} />
+          )}
           {tab === "anomalies" && <AnomaliesTab />}
           {tab === "summary" && <SummaryTab horizon={horizon} budgets={budgets} />}
         </div>

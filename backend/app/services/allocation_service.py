@@ -6,6 +6,7 @@ the suggested change) so the UI never has to invent copy.
 
 from backend.app.core.state import ModelStore
 from backend.app.schemas.allocation import AllocationResponse, ChannelAllocation
+from backend.app.services.forecast_service import resolve_plan
 
 _GUARDRAIL_PCT = 40.0
 _AT_BOUND_TOLERANCE = 0.5  # percentage points
@@ -27,8 +28,10 @@ def _rationale(channel: str, change_pct: float, at_guardrail: bool,
     return "Already close to its best observed spend level"
 
 
-def get_allocation(store: ModelStore, horizon: int) -> AllocationResponse:
-    opt = store.optimizer(horizon)
+def get_allocation(store: ModelStore, horizon: int,
+                   budgets: dict[str, float] | None = None) -> AllocationResponse:
+    plan = resolve_plan(store, horizon, budgets)
+    opt = store.optimizer(horizon, plan)
     shifts = store.regime_shifts()
     shift_by_channel = {r["channel"]: r for r in shifts.to_dict("records")}
 

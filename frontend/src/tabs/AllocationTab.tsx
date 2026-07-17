@@ -1,10 +1,14 @@
 import MetricCard from "../components/MetricCard";
 import { useCachedFetch } from "../hooks/useCachedFetch";
-import { getAllocation } from "../lib/api";
+import { budgetKey, postAllocation } from "../lib/api";
 import { channelColor, channelLabel, money, pct } from "../lib/format";
+import type { Budgets } from "../types";
 
-export default function AllocationTab({ horizon }: { horizon: number }) {
-  const { data, error } = useCachedFetch(`allocation-${horizon}`, () => getAllocation(horizon));
+export default function AllocationTab({ horizon, budgets }: { horizon: number; budgets: Budgets }) {
+  const { data, error } = useCachedFetch(
+    `allocation-${horizon}-${budgetKey(budgets)}`,
+    () => postAllocation(horizon, budgets),
+  );
 
   if (error) return <div className="card">Could not load the allocation: {error}</div>;
   if (!data) {

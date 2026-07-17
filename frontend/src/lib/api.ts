@@ -21,16 +21,23 @@ export const getMeta = () => request<Meta>("/api/meta");
 export const postForecast = (horizon: number, budgets: Budgets) =>
   request<Forecast>("/api/forecast", json({ horizon, budgets }));
 
-export const getCurves = (horizon: number) =>
-  request<Simulator>(`/api/response-curves?horizon=${horizon}`);
+export const postCurves = (horizon: number, budgets: Budgets) =>
+  request<Simulator>("/api/response-curves", json({ horizon, budgets }));
 
-export const getAllocation = (horizon: number) =>
-  request<Allocation>(`/api/allocation?horizon=${horizon}`);
+export const postAllocation = (horizon: number, budgets: Budgets) =>
+  request<Allocation>("/api/allocation", json({ horizon, budgets }));
 
 export const getAnomalies = () => request<Anomalies>("/api/anomalies");
 
 export const postNarrative = (horizon: number, budgets: Budgets) =>
   request<Narrative>("/api/narrative", json({ horizon, budgets }));
+
+/** Stable cache key for a budget scenario. */
+export const budgetKey = (budgets: Budgets): string =>
+  Object.keys(budgets)
+    .sort()
+    .map((ch) => `${ch}:${Math.round(budgets[ch])}`)
+    .join(",");
 
 export function exportCsvUrl(horizon: number, budgets: Budgets): string {
   const params = new URLSearchParams({ horizon: String(horizon) });
