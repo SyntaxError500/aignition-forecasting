@@ -11,4 +11,9 @@ __pycache__/
 .venv/
 venv/
 
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
 # NOTE: pickle/model.pkl IS committed on purpose (the grader does not retrain).

@@ -53,15 +53,26 @@ Prints the calibration report (before/after conformal correction) and rewrites
 the pickle. The conformal correction and spend shares are recomputed from the
 data — nothing is hardcoded.
 
-## Demo dashboard
+## Demo dashboard (React + FastAPI)
 
 ```bash
 pip install -r requirements.txt -r requirements-demo.txt
-streamlit run app.py
+cd frontend && npm install && npm run build && cd ..
+uvicorn backend.app.main:app --port 8000
+# open http://localhost:8000
 ```
 
+Frontend development (hot reload; proxies /api to :8000):
+
+```bash
+cd frontend && npm run dev
+```
+
+The legacy Streamlit prototype is still available: `streamlit run app.py`.
+
 Optional (for LLM narratives — the app works with zero keys via a template
-fallback):
+fallback). Put keys in a `.env` at the repo root (gitignored, see
+`.env.example`) or export them:
 
 ```bash
 export GEMINI_API_KEY="..."   # aistudio.google.com — primary
@@ -94,7 +105,9 @@ clean unpickling.
 | `src/budget_sim.py` | Response curves + SLSQP optimal allocation |
 | `src/anomaly.py` | ROAS anomaly & regime-shift detection |
 | `src/ai_narrative.py` | LLM causal summaries (demo path ONLY — never in scoring) |
-| `app.py` | Streamlit dashboard (demo path ONLY) |
+| `backend/` | FastAPI app: routers → services → model store (demo path ONLY) |
+| `frontend/` | React + TypeScript dashboard (Vite), served by the API |
+| `app.py` | Legacy Streamlit dashboard (demo path ONLY) |
 | `docs/` | [Methodology](docs/methodology.md) · [Architecture](docs/architecture.md) |
 
 ## Method in one paragraph
