@@ -35,11 +35,12 @@ export default function AnomaliesTab() {
               {channelLabel(worst.channel)} ROAS has shifted materially
             </div>
             <p className="alert-body">
-              ROAS has fallen from {roas(worst.historical_roas)} to{" "}
-              {roas(worst.recent_roas)} — a {Math.abs(worst.change_pct).toFixed(0)}%
-              decline, well outside normal variation for this channel. The forecast
-              already reflects the lower efficiency; the suggested allocation moves
-              budget away until performance recovers.
+              ROAS over the last four weeks averaged {roas(worst.recent_roas)}{" "}
+              against a long-run {roas(worst.historical_roas)} — a{" "}
+              {Math.abs(worst.change_pct).toFixed(0)}% decline sustained across the
+              full window, not a single bad week. The forecast already reflects the
+              lower efficiency; the suggested allocation moves budget away until
+              performance recovers.
             </p>
           </div>
         </div>
