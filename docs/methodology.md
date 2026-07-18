@@ -95,12 +95,32 @@ reference dataset this moved coverage from ~64% to ~80% (nominal 80%).
 Horizons are **relative to the last date in the data** (30d = 4 weeks,
 60d = 9, 90d = 13) — never a hardcoded calendar month.
 
-For each group: seed lag/rolling features from the last 4 observed weeks;
-allocate spend; build one feature row per future week (calendar/Fourier/
-holiday features computed for the future dates); predict; apply conformal
-correction and monotonicity; `revenue_q = spend × roas_q` per week; **sum
-weekly revenues** for the period total; period ROAS = total revenue / total
-spend; roll up to channel and aggregate levels.
+Forecasting is **recursive** (multi-step "recursive strategy"): each group
+keeps a trajectory buffer seeded from its last 4 observed weeks. Weeks are
+predicted one at a time (batched across groups); after each week the model's
+P50 outcome (`revenue = spend × roas_p50`) is appended to the buffer, so the
+next week's lag/rolling features evolve with the forecast instead of staying
+frozen. P10/P90 are predicted conditional on that single median path —
+recursing each quantile on its own path would compound quantiles and inflate
+the band. XGBoost trees cannot predict outside the target range seen in
+training, so the feedback loop is bounded.
+
+Per week: apply conformal correction and monotonicity; `revenue_q = spend ×
+roas_q`. **Period bands** then aggregate weekly bands with the empirically
+estimated week-to-week residual correlation ρ (lag-1 autocorrelation of P50
+validation residuals, pooled within groups, stored in the bundle as
+`weekly_error_corr`):
+
+```
+d_i  = weekly half-band (P50−P10 below, P90−P50 above)
+half = sqrt( ρ·(Σ d_i)² + (1−ρ)·Σ d_i² )
+```
+
+ρ=1 reduces to a plain sum (perfect correlation — the old behaviour and the
+fallback for bundles without the field); ρ=0 is the independence bound. On the
+reference data ρ ≈ 0.20, tightening period bands substantially while keeping
+them strictly widening with horizon. Cross-group rollups (channel/aggregate
+rows) still use plain sums — the conservative direction.
 
 ### Budget allocation by historical spend share — the critical fix
 
@@ -147,14 +167,13 @@ efficiency collapse automatically.
 
 ## 9. Honest limitations
 
-- **Lag features are held constant** across future weeks (not recursively
-  updated), so weekly P50 paths are near-flat within a horizon. Future work:
-  recursive / rolling-origin forecasting with uncertainty propagation.
-- **Summed weekly quantiles** approximate period quantiles (quantiles are not
-  additive). Calibration is guaranteed at the weekly grain, approximate at
-  period grain.
+- **Weekly bands are calibrated one-step-ahead**; the recursion conditions
+  P10/P90 on the median path but does not propagate multi-step uncertainty
+  through the lag features themselves. Rolling-origin CV with per-step
+  conformal corrections is the natural next step.
+- **Period bands are correlation-adjusted, not exact**: ρ is a single pooled
+  lag-1 estimate, and cross-group rollups (channel/aggregate rows) still use
+  plain sums (conservative).
 - **Spend shares are assumed stable** over the horizon; a deliberate mix
   change by the advertiser invalidates the allocation assumption (the
   simulator exists precisely to explore such scenarios).
-- Rolling-origin cross-validation (coverage per fold) is the natural next
-  robustness step.

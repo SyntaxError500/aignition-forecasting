@@ -33,26 +33,37 @@ def weeks_ahead(horizon_days: int) -> int:
     return max(1, round(horizon_days / 7))
 
 
-def _group_seeds(feats: pd.DataFrame) -> dict:
-    """Per (channel, campaign_type): lag/rolling seed values from the last
-    observed weeks. Held constant across future weeks (documented limitation).
+def _group_history(feats: pd.DataFrame) -> dict:
+    """Per (channel, campaign_type): a trajectory buffer of the last observed
+    weeks as (revenue, spend, roas) tuples plus the last week_start. During
+    recursive forecasting the buffer is extended with the model's own P50
+    outcome for each predicted week, so lag/rolling features evolve instead
+    of staying frozen at the last observed values.
     """
-    seeds = {}
+    history = {}
     for (ch, ct), g in feats.groupby(["channel", "campaign_type"]):
         g = g.sort_values("week_start")
-        tail = g.tail(schema.ROLL_WEEKS)
-        seeds[(ch, ct)] = {
-            "revenue_lag_1w": float(g["revenue"].iloc[-1]),
-            "revenue_lag_4w": float(g["revenue"].iloc[-4] if len(g) >= 4
-                                    else g["revenue"].iloc[0]),
-            "spend_lag_1w": float(g["spend"].iloc[-1]),
-            "roas_lag_1w": float(g["roas"].iloc[-1]),
-            "revenue_roll_4w": float(tail["revenue"].mean()),
-            "spend_roll_4w": float(tail["spend"].mean()),
-            "roas_roll_4w": float(tail["roas"].mean()),
+        tail = g.tail(max(schema.ROLL_WEEKS, 4))
+        history[(ch, ct)] = {
+            "traj": [(float(r), float(s), float(x)) for r, s, x in
+                     zip(tail["revenue"], tail["spend"], tail["roas"])],
             "last_week_start": g["week_start"].max(),
         }
-    return seeds
+    return history
+
+
+def _features_from_traj(traj: list) -> dict:
+    """Lag/rolling features from a trajectory buffer (observed + predicted)."""
+    tail = traj[-schema.ROLL_WEEKS:]
+    return {
+        "revenue_lag_1w": traj[-1][0],
+        "revenue_lag_4w": traj[-4][0] if len(traj) >= 4 else traj[0][0],
+        "spend_lag_1w": traj[-1][1],
+        "roas_lag_1w": traj[-1][2],
+        "revenue_roll_4w": float(np.mean([t[0] for t in tail])),
+        "spend_roll_4w": float(np.mean([t[1] for t in tail])),
+        "roas_roll_4w": float(np.mean([t[2] for t in tail])),
+    }
 
 
 def _channel_shares(bundle: dict, feats: pd.DataFrame) -> pd.DataFrame:
@@ -92,66 +103,110 @@ def derive_budget_plan(feats: pd.DataFrame, horizon_days: int) -> dict:
 
 
 def forecast_groups(bundle: dict, feats: pd.DataFrame, horizon_days: int,
-                    budget_plan: dict | None = None) -> pd.DataFrame:
+                    budget_plan: dict | None = None,
+                    return_weekly: bool = False) -> pd.DataFrame:
     """Forecast per (channel, campaign_type) over the horizon.
 
-    Returns one row per group with total spend, revenue_p10/50/90 and
-    period roas_p10/50/90.
+    Recursive multi-step strategy: weeks are predicted one at a time (batched
+    across groups); after each week the model's P50 outcome is appended to the
+    group's trajectory so the next week's lag/rolling features evolve with the
+    forecast. P10/P90 are predicted conditional on that median path each week
+    (recursing each quantile on its own path would compound quantiles and
+    inflate the band).
+
+    Period bands aggregate weekly bands with the empirically estimated
+    week-to-week residual correlation rho (bundle["weekly_error_corr"]):
+
+        half = sqrt( rho * (sum d_i)^2 + (1 - rho) * sum d_i^2 )
+
+    rho=1 reduces to the old plain sum (perfect correlation), rho=0 is the
+    independence bound. Old bundles without the field behave as before.
+
+    Returns one row per group with total spend, revenue_p10/50/90 and period
+    roas_p10/50/90 — or the raw weekly rows when return_weekly=True.
     """
     n_weeks = weeks_ahead(horizon_days)
     if budget_plan is None:
         budget_plan = derive_budget_plan(feats, horizon_days)
 
-    seeds = _group_seeds(feats)
+    history = _group_history(feats)
     shares = _channel_shares(bundle, feats)
 
-    rows, keys = [], []
+    # Active groups with their constant weekly spend under the plan.
+    active = []
     for _, s in shares.iterrows():
         ch, ct, share = s["channel"], s["campaign_type"], float(s["share"])
-        if share <= 0 or (ch, ct) not in seeds or ch not in budget_plan:
+        if share <= 0 or (ch, ct) not in history or ch not in budget_plan:
             continue  # skip types with zero share — see docs/methodology.md
         week_spend = budget_plan[ch] * share / n_weeks
-        if week_spend <= 0:
-            continue
-        seed = seeds[(ch, ct)]
-        for w in range(1, n_weeks + 1):
-            ws = seed["last_week_start"] + pd.Timedelta(weeks=w)
-            row = {
-                "spend": week_spend,
-                "revenue_lag_1w": seed["revenue_lag_1w"],
-                "revenue_lag_4w": seed["revenue_lag_4w"],
-                "spend_lag_1w": seed["spend_lag_1w"],
-                "roas_lag_1w": seed["roas_lag_1w"],
-                "revenue_roll_4w": seed["revenue_roll_4w"],
-                "spend_roll_4w": seed["spend_roll_4w"],
-                "roas_roll_4w": seed["roas_roll_4w"],
-                **calendar_features(ws),
-            }
-            rows.append(row)
-            keys.append((ch, ct))
-
-    if not rows:
+        if week_spend > 0:
+            active.append((ch, ct, week_spend))
+    if not active:
         raise ValueError("No forecastable groups — check data volume and spend shares")
 
-    X = pd.DataFrame(rows)
-    key_df = pd.DataFrame(keys, columns=["channel", "campaign_type"])
-    X["channel_code"] = encode(key_df["channel"], bundle["channel_enc"])
-    X["camptype_code"] = encode(key_df["campaign_type"], bundle["camptype_enc"])
-    X = X[bundle["feature_cols"]]
-
+    key_df = pd.DataFrame([(ch, ct) for ch, ct, _ in active],
+                          columns=["channel", "campaign_type"])
+    channel_codes = encode(key_df["channel"], bundle["channel_enc"]).values
+    camptype_codes = encode(key_df["campaign_type"], bundle["camptype_enc"]).values
     corr = bundle["conformal_correction"]
-    p10 = bundle["p10"].predict(X) - corr
-    p50 = bundle["p50"].predict(X)
-    p90 = bundle["p90"].predict(X) + corr
-    p10, p50, p90 = enforce_monotonic(p10, p50, p90)
 
-    weekly = key_df.copy()
-    weekly["spend"] = X["spend"].values
-    for q, arr in (("p10", p10), ("p50", p50), ("p90", p90)):
-        weekly[f"revenue_{q}"] = weekly["spend"] * arr
+    weekly_frames = []
+    for w in range(1, n_weeks + 1):
+        rows = []
+        for ch, ct, week_spend in active:
+            h = history[(ch, ct)]
+            ws = h["last_week_start"] + pd.Timedelta(weeks=w)
+            rows.append({"spend": week_spend,
+                         **_features_from_traj(h["traj"]),
+                         **calendar_features(ws)})
+        X = pd.DataFrame(rows)
+        X["channel_code"] = channel_codes
+        X["camptype_code"] = camptype_codes
+        X = X[bundle["feature_cols"]]
 
-    out = (weekly.groupby(["channel", "campaign_type"], as_index=False)
-                 [["spend", "revenue_p10", "revenue_p50", "revenue_p90"]].sum())
+        p10 = bundle["p10"].predict(X) - corr
+        p50 = bundle["p50"].predict(X)
+        p90 = bundle["p90"].predict(X) + corr
+        p10, p50, p90 = enforce_monotonic(p10, p50, p90)
+
+        wk = key_df.copy()
+        wk["week"] = w
+        wk["spend"] = X["spend"].values
+        wk["revenue_p10"] = wk["spend"] * p10
+        wk["revenue_p50"] = wk["spend"] * p50
+        wk["revenue_p90"] = wk["spend"] * p90
+        weekly_frames.append(wk)
+
+        # Recursive update: feed the median outcome back into each trajectory.
+        for i, (ch, ct, week_spend) in enumerate(active):
+            history[(ch, ct)]["traj"].append(
+                (week_spend * float(p50[i]), week_spend, float(p50[i])))
+
+    weekly = pd.concat(weekly_frames, ignore_index=True)
+    if return_weekly:
+        return weekly
+
+    # Correlation-adjusted aggregation of weekly bands into the period band.
+    rho = float(bundle.get("weekly_error_corr", 1.0))
+    weekly["d_low"] = (weekly["revenue_p50"] - weekly["revenue_p10"]).clip(lower=0)
+    weekly["d_high"] = (weekly["revenue_p90"] - weekly["revenue_p50"]).clip(lower=0)
+    weekly["d_low_sq"] = weekly["d_low"] ** 2
+    weekly["d_high_sq"] = weekly["d_high"] ** 2
+    agg = weekly.groupby(["channel", "campaign_type"], as_index=False).agg(
+        spend=("spend", "sum"),
+        revenue_p50=("revenue_p50", "sum"),
+        d_low=("d_low", "sum"),
+        d_high=("d_high", "sum"),
+        d_low_sq=("d_low_sq", "sum"),
+        d_high_sq=("d_high_sq", "sum"),
+    )
+    half_low = np.sqrt(rho * agg["d_low"] ** 2 + (1 - rho) * agg["d_low_sq"])
+    half_high = np.sqrt(rho * agg["d_high"] ** 2 + (1 - rho) * agg["d_high_sq"])
+    agg["revenue_p10"] = (agg["revenue_p50"] - half_low).clip(lower=0)
+    agg["revenue_p90"] = agg["revenue_p50"] + half_high
+
+    out = agg[["channel", "campaign_type", "spend",
+               "revenue_p10", "revenue_p50", "revenue_p90"]].copy()
     for q in ("p10", "p50", "p90"):
         out[f"roas_{q}"] = out[f"revenue_{q}"] / out["spend"]
     out["horizon_days"] = horizon_days

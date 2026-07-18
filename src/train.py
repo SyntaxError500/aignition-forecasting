@@ -91,6 +91,21 @@ def train(data_dir: str, model_path: str) -> dict:
     print(f"[train] AFTER conformal:  below {cal['below_p10']:.1%} | "
           f"inside {cal['inside']:.1%} | above {cal['above_p90']:.1%}")
 
+    # Lag-1 autocorrelation of weekly P50 residuals, pooled within groups.
+    # Used at predict time to aggregate weekly bands into period bands
+    # (rho=1 reduces to a plain sum; rho=0 is the independence bound).
+    resid = val_df[["channel", "campaign_type", "week_start"]].copy()
+    resid["e"] = y_val - p50
+    resid = resid.sort_values(["channel", "campaign_type", "week_start"])
+    resid["e_prev"] = resid.groupby(["channel", "campaign_type"])["e"].shift(1)
+    pairs = resid.dropna(subset=["e_prev"])
+    if len(pairs) >= 10 and pairs["e"].std() > 0 and pairs["e_prev"].std() > 0:
+        rho = float(np.clip(np.corrcoef(pairs["e"], pairs["e_prev"])[0, 1], 0.0, 1.0))
+    else:
+        rho = 1.0  # too little evidence — fall back to the conservative sum
+    print(f"[train] weekly residual lag-1 autocorrelation rho = {rho:.3f} "
+          f"({len(pairs)} pairs)")
+
     importance = dict(zip(schema.FEATURE_COLS,
                           [float(v) for v in models["p50"].feature_importances_]))
     top = sorted(importance.items(), key=lambda kv: -kv[1])[:10]
@@ -110,6 +125,7 @@ def train(data_dir: str, model_path: str) -> dict:
         "channel_enc": channel_enc,
         "camptype_enc": camptype_enc,
         "conformal_correction": correction,
+        "weekly_error_corr": rho,
         "spend_share": share,
         "calibration": {"raw": raw_cal, "conformal": cal, "p50_mae": mae},
         "trained_on": datetime.now(timezone.utc).isoformat(),

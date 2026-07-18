@@ -128,11 +128,18 @@ structurally cannot do.
 
 ## Honest limitations
 
-- Lag features are held constant across future weeks (no recursive updating);
-  weekly P50 lines are therefore near-flat within a horizon. Rolling-origin
-  recursive forecasting is the natural next step.
-- Summed weekly quantiles approximate period quantiles (quantiles are not
-  additive); conformal calibration is at the weekly grain.
+- Multi-step forecasts are **recursive**: each future week's lag/rolling
+  features come from the model's own P50 path, so weekly forecasts evolve
+  instead of staying flat. P10/P90 are predicted conditional on that median
+  path, and weekly bands are calibrated one-step-ahead — full uncertainty
+  propagation through the recursion (e.g. rolling-origin CV per step) is the
+  remaining next step.
+- Period bands aggregate weekly quantiles using the **empirically estimated
+  week-to-week residual correlation** (ρ, computed on the validation window
+  and stored in the model bundle) rather than a plain sum — a plain sum
+  assumes perfectly correlated weeks and overstates the band. Cross-group
+  rollups (channel/aggregate rows) still use plain sums, which is the
+  conservative direction.
 - The optimizer is deliberately confined to ±40% of the current plan — outside
   historically observed spend, the model extrapolates and its claims are not
   trustworthy.

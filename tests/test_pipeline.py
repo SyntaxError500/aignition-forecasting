@@ -19,7 +19,8 @@ sys.path.insert(0, ROOT)
 
 from src import schema                                   # noqa: E402
 from src.generate_features import generate               # noqa: E402
-from src.predict import build_predictions, load_bundle   # noqa: E402
+from src.predict import (build_predictions, forecast_groups,  # noqa: E402
+                         load_bundle)
 
 DATA_DIR = os.path.join(ROOT, "data")
 MODEL_PATH = os.path.join(ROOT, "pickle", "model.pkl")
@@ -142,3 +143,42 @@ def test_model_unpickles_and_predicts(bundle):
     for q in ("p10", "p50", "p90"):
         pred = bundle[q].predict(X)
         assert np.isfinite(pred).all()
+
+
+# 9. Recursive forecasting: weekly P50 paths evolve, they are not flat ---------
+
+def test_recursive_weekly_path_not_flat(bundle, feats):
+    weekly = forecast_groups(bundle, feats, 90, return_weekly=True)
+    n_flat = 0
+    for (_, _), g in weekly.groupby(["channel", "campaign_type"]):
+        if g["revenue_p50"].nunique() <= 1:
+            n_flat += 1
+    # With recursive lags + calendar features, flat paths should be rare
+    # (a group pinned at ROAS 0 every week can legitimately be flat).
+    n_groups = weekly.groupby(["channel", "campaign_type"]).ngroups
+    assert n_flat <= n_groups * 0.3, \
+        f"{n_flat}/{n_groups} groups have a constant weekly P50 path"
+
+
+# 10. Period bands sit between the independence and perfect-correlation bounds -
+
+def test_period_band_between_independence_and_sum(bundle, feats):
+    rho = bundle.get("weekly_error_corr", 1.0)
+    assert 0.0 <= rho <= 1.0
+
+    weekly = forecast_groups(bundle, feats, 90, return_weekly=True)
+    period = forecast_groups(bundle, feats, 90)
+
+    d_low = (weekly["revenue_p50"] - weekly["revenue_p10"]).clip(lower=0)
+    weekly = weekly.assign(d_low=d_low, d_low_sq=d_low ** 2)
+    bounds = weekly.groupby(["channel", "campaign_type"], as_index=False).agg(
+        d_sum=("d_low", "sum"), d_sq=("d_low_sq", "sum"))
+    bounds["indep"] = np.sqrt(bounds["d_sq"])
+
+    merged = period.merge(bounds, on=["channel", "campaign_type"])
+    half_low = merged["revenue_p50"] - merged["revenue_p10"]
+    eps = 1e-6
+    # <= sum bound always; >= independence bound unless clipped at zero revenue
+    assert (half_low <= merged["d_sum"] + eps).all()
+    unclipped = merged["revenue_p10"] > 0
+    assert (half_low[unclipped] >= merged["indep"][unclipped] - eps).all()
