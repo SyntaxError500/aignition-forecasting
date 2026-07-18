@@ -42,7 +42,7 @@ export default function Hero() {
         style={revealDelay(180)}
         className="mx-auto mt-5.5 max-w-[560px] text-lg leading-relaxed text-clay"
       >
-        AIgnition forecasts revenue and ROAS across your three ad channels, with
+        Presage forecasts revenue and ROAS across your three ad channels, with
         honest uncertainty ranges and budget suggestions that stay inside safe
         guardrails.
       </p>

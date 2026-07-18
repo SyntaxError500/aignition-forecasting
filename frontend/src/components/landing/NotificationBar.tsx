@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const NOTIF_TEXT = "AIgnition 3.0 is live — built in 48 hours for the 2026 hackathon.";
+const NOTIF_TEXT = "Presage 3.0 is live — built in 48 hours for the 2026 hackathon.";
 
 export default function NotificationBar() {
   const [dismissed, setDismissed] = useState(false);

@@ -16,7 +16,7 @@ function Logo() {
       >
         <span className="h-3 w-3 rounded-full bg-cream" />
       </div>
-      <span className="text-[17px] font-bold tracking-[-0.02em] text-ink">AIgnition</span>
+      <span className="text-[17px] font-bold tracking-[-0.02em] text-ink">Presage</span>
       <span className="rounded-[20px] border border-sand2 px-2 py-0.5 font-mono text-xs text-dune">
         v3.0 · hackathon
       </span>

@@ -1,4 +1,4 @@
-# AIgnition 3.0 — Probabilistic Revenue & ROAS Forecasting
+# Presage 3.0 — Probabilistic Revenue & ROAS Forecasting
 
 **Team SyntaxError · LNMIIT Jaipur**
 
@@ -121,8 +121,8 @@ spend is an **input feature**, we can sweep it to produce budget-response
 curves and run a bounded SLSQP allocator — something pure time-series models
 structurally cannot do.
 
-> **Note on `data/`:** the committed folder contains the real AIgnition
-> campaign CSVs (Google, Meta, Bing) that the model is trained on. The grader
+> **Note on `data/`:** the committed folder contains the real campaign CSVs
+> (Google, Meta, Bing) that the model is trained on. The grader
 > overwrites this folder with held-out data and re-runs the pipeline via
 > `run.sh`.
 

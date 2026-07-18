@@ -46,7 +46,7 @@ export default function TeamSection() {
           </a>
         </div>
         <p data-reveal style={revealDelay(180)} className="mt-3.5 max-w-[520px] text-[15px] leading-relaxed text-mist">
-          Three of us built AIgnition over one hackathon weekend. Questions,
+          Three of us built Presage over one hackathon weekend. Questions,
           feedback, or want a demo? Reach any of us.
         </p>
         <div className="mt-10 grid grid-cols-3 gap-5">

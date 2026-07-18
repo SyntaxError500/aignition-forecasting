@@ -1,4 +1,4 @@
-"""AIgnition dashboard API.
+"""Presage dashboard API.
 
 Run from the repo root:
     uvicorn backend.app.main:app --port 8000
@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="AIgnition 3.0 API", lifespan=lifespan)
+app = FastAPI(title="Presage 3.0 API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

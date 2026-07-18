@@ -27,10 +27,10 @@ export default function Sidebar({ open, meta, horizon, budgets, onHorizonChange,
       <div className="flex w-[232px] flex-none flex-col gap-7">
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-flame text-sm font-bold text-dbg">
-            A
+            P
           </div>
           <div>
-            <div className="text-[15px] font-semibold tracking-[-0.01em]">AIgnition</div>
+            <div className="text-[15px] font-semibold tracking-[-0.01em]">Presage</div>
             <div className="text-[11px] text-dmuted">Forecasting · v3.0</div>
           </div>
         </div>
