@@ -92,7 +92,8 @@ export default function Dashboard() {
           onRerun={() => runForecast(horizon, budgets)}
         />
         <TabNav active={tab} onChange={setTab} />
-        <div className="px-8 pt-7 pb-12 flex flex-col gap-6">
+        {/* key remounts on tab switch so the content gets a subtle fade-up */}
+        <div key={tab} className="animate-fade-up px-8 pt-7 pb-12 flex flex-col gap-6">
           {tab === "forecast" && (
             <ForecastTab meta={meta} forecast={forecast} loading={loading} horizon={horizon} />
           )}

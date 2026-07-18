@@ -54,6 +54,9 @@
   --animate-pulse-soft: pulse-soft 2s infinite;
   --animate-pulse-fast: pulse-soft 1.2s infinite;
   --animate-spectrum: spectrum 8s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-drawer-in: drawer-in 0.25s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 
   @keyframes pulse-soft {
     0%, 100% { opacity: 0.35; }
@@ -63,6 +66,18 @@
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes drawer-in {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
   }
 }
 
@@ -95,5 +110,6 @@ body {
     transform: none;
     transition: none;
   }
-  .animate-spectrum, .animate-pulse-soft, .animate-pulse-fast { animation: none; }
+  .animate-spectrum, .animate-pulse-soft, .animate-pulse-fast,
+  .animate-fade-up, .animate-fade-in, .animate-drawer-in { animation: none; }
 }

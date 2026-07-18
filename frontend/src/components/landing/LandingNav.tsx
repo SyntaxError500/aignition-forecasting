@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const LINKS = [
@@ -26,11 +26,26 @@ function Logo() {
 
 export default function LandingNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const toggle = () => setDrawerOpen((o) => !o);
+
+  // Sarvam-style nav: condenses and lifts off the page once you scroll.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center gap-6 border-b border-sand bg-cream px-10 py-4">
+      <header
+        className={`sticky top-0 z-30 flex items-center gap-6 border-b px-10 transition-all duration-300 ${
+          scrolled
+            ? "border-sand bg-paper/90 py-3 shadow-[0_4px_24px_rgba(20,27,51,0.07)] backdrop-blur-sm"
+            : "border-sand bg-cream py-4"
+        }`}
+      >
         <button
           aria-label="Toggle menu"
           onClick={toggle}
@@ -59,10 +74,10 @@ export default function LandingNav() {
       {drawerOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-ink/35"
+            className="animate-fade-in fixed inset-0 z-40 bg-ink/35"
             onClick={toggle}
           />
-          <aside className="fixed bottom-0 left-0 top-0 z-50 flex w-[290px] flex-col gap-1.5 border-r border-sand bg-paper p-6 shadow-[8px_0_32px_rgba(20,27,51,0.12)]">
+          <aside className="animate-drawer-in fixed bottom-0 left-0 top-0 z-50 flex w-[290px] flex-col gap-1.5 border-r border-sand bg-paper p-6 shadow-[8px_0_32px_rgba(20,27,51,0.12)]">
             <div className="mb-4 flex items-center justify-between">
               <span className="text-base font-bold text-ink">Menu</span>
               <button
