@@ -29,8 +29,8 @@ export default function AnomaliesTab() {
   return (
     <div className="flex flex-col gap-6">
       {worst && (
-        <div className="flex items-start gap-4 rounded-[10px] border border-amber/40 bg-alertbg px-5.5 py-4.5">
-          <div className="animate-pulse-soft mt-1.5 h-2.5 w-2.5 flex-none rounded-full bg-amber" />
+        <div className="flex items-start gap-4 rounded-[10px] border border-flame/40 bg-alertbg px-5.5 py-4.5">
+          <div className="animate-pulse-soft mt-1.5 h-2.5 w-2.5 flex-none rounded-full bg-flame" />
           <div>
             <div className="text-sm font-semibold text-alerttitle">
               {channelLabel(worst.channel)} ROAS has shifted materially
@@ -70,10 +70,10 @@ export default function AnomaliesTab() {
                   </td>
                   <td className={tdNum}>{roas(s.historical_roas)}</td>
                   <td className={`${tdNum} font-semibold`}>{roas(s.recent_roas)}</td>
-                  <td className={`${tdNum} font-semibold text-amber`}>
+                  <td className={`${tdNum} font-semibold text-flame`}>
                     {s.change_pct.toFixed(1)}%
                   </td>
-                  <td className={`${tdTxt} text-right font-semibold text-amber`}>Shifted</td>
+                  <td className={`${tdTxt} text-right font-semibold text-flame`}>Shifted</td>
                 </tr>
               ))}
               {["google", "meta", "microsoft"]
@@ -115,7 +115,7 @@ export default function AnomaliesTab() {
                   </td>
                   <td className={tdNum}>{roas(a.actual_roas)}</td>
                   <td className={`${tdNum} text-dtext2`}>{roas(a.expected_roas)}</td>
-                  <td className={`${tdNum} ${a.direction === "below" ? "text-amber" : "text-pos"}`}>
+                  <td className={`${tdNum} ${a.direction === "below" ? "text-flame" : "text-pos"}`}>
                     {a.direction === "below" ? "−" : "+"}{Math.abs(a.deviation_sigma).toFixed(1)}σ
                   </td>
                 </tr>

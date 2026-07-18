@@ -3,31 +3,30 @@
 /* Design tokens — dashboard palette from "AIgnition Dashboard.dc.html",
    landing palette from "Landing.dc.html". */
 @theme {
-  /* dashboard (dark) */
-  --color-dbg: #0d0e11;
-  --color-dside: #111216;
-  --color-dcard: #16181d;
-  --color-dline: #222329;
-  --color-dcardline: #26282e;
-  --color-dstrong: #2c2e35;
-  --color-drow: #1e2026;
-  --color-dtext: #e8e9ec;
-  --color-dtext2: #9a9ea8;
-  --color-dmuted: #7d818c;
-  --color-dghost: #c9ccd4;
-  --color-dbody: #d6d8de;
-  --color-dtab: #8a8e99;
-  --color-amber: #e8a33d;
-  --color-amber-hover: #f0b45c;
-  --color-alertbg: #2a1d12;
-  --color-alerttitle: #f0c987;
-  --color-alertbody: #d8cdbd;
-  --color-rowhl: #1d1712;
-  --color-google: #6ea8ff;
-  --color-metac: #c48ef2;
-  --color-microsoft: #4fc9a8;
-  --color-pos: #7fd49a;
-  --color-neg: #e8938a;
+  /* dashboard (light cream — unified with the landing palette) */
+  --color-dbg: #faf6ef;
+  --color-dside: #fdfcf9;
+  --color-dcard: #fdfcf9;
+  --color-dline: #e6dfd2;
+  --color-dcardline: #e6dfd2;
+  --color-dstrong: #d9d1c0;
+  --color-drow: #efe8da;
+  --color-dtext: #141b33;
+  --color-dtext2: #5a5344;
+  --color-dmuted: #8a8271;
+  --color-dghost: #3c435c;
+  --color-dbody: #3c435c;
+  --color-flame: #e8560f;
+  --color-flame-hover: #f2703a;
+  --color-alertbg: #fdf0e8;
+  --color-alerttitle: #b23c05;
+  --color-alertbody: #7a4a30;
+  --color-rowhl: #fdf0e8;
+  --color-google: #2b49c4;
+  --color-metac: #7a4fc0;
+  --color-microsoft: #0f8f6b;
+  --color-pos: #1a8f4d;
+  --color-neg: #c2402f;
 
   /* landing (cream) */
   --color-cream: #faf6ef;
@@ -50,7 +49,6 @@
   --color-periwinkle: #8fa2e8;
 
   --font-instrument: "Instrument Sans", system-ui, sans-serif;
-  --font-plex: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 
   --animate-pulse-soft: pulse-soft 2s infinite;

@@ -1,4 +1,4 @@
-/** Shared Tailwind class strings for the dashboard (dark) surface. */
+/** Shared Tailwind class strings for the dashboard (light cream) surface. */
 
 export const card = "rounded-[10px] border border-dcardline bg-dcard px-6 py-5";
 export const cardTitle = "text-sm font-semibold";
@@ -17,11 +17,11 @@ export const tdTxt = "border-b border-drow px-3 py-2.5 text-[13px]";
 export const tdNum = `${td} text-right`;
 
 export const btnGhost =
-  "cursor-pointer rounded-lg border border-dstrong bg-transparent px-3.5 py-2 text-[12.5px] font-medium text-dghost transition-colors hover:border-dmuted hover:text-dtext";
+  "cursor-pointer rounded-lg border border-dstrong bg-transparent px-3.5 py-2 text-[12.5px] font-medium text-dghost transition-colors hover:border-dtext hover:text-dtext";
 export const btnPrimary =
-  "cursor-pointer rounded-lg border-0 bg-amber px-3.5 py-2 text-[12.5px] font-semibold text-dbg transition-colors hover:bg-amber-hover disabled:cursor-default disabled:bg-[#3a3020] disabled:text-[#c9a86a]";
+  "cursor-pointer rounded-lg border-0 bg-dtext px-3.5 py-2 text-[12.5px] font-semibold text-dcard transition-colors hover:bg-blue disabled:cursor-default disabled:bg-[#f6dcc9] disabled:text-[#b25c1f]";
 export const iconBtn =
-  "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-dstrong bg-transparent p-0 text-dtext2 transition-colors hover:border-dmuted hover:text-dtext";
+  "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-dstrong bg-transparent p-0 text-dtext2 transition-colors hover:border-dtext hover:text-dtext";
 
 export const skeleton = "animate-pulse-soft rounded-lg bg-dcardline";
 

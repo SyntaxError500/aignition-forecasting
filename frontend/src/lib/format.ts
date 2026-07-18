@@ -38,9 +38,9 @@ export const CHANNEL_COLORS: Record<string, string> = {
 };
 
 export const CHANNEL_HEX: Record<string, string> = {
-  google: "#6ea8ff",
-  meta: "#c48ef2",
-  microsoft: "#4fc9a8",
+  google: "#2b49c4",
+  meta: "#7a4fc0",
+  microsoft: "#0f8f6b",
 };
 
 export const CHANNEL_LABELS: Record<string, string> = {
@@ -50,7 +50,7 @@ export const CHANNEL_LABELS: Record<string, string> = {
 };
 
 export const channelColor = (ch: string): string => CHANNEL_COLORS[ch] ?? "var(--accent)";
-export const channelHex = (ch: string): string => CHANNEL_HEX[ch] ?? "#e8a33d";
+export const channelHex = (ch: string): string => CHANNEL_HEX[ch] ?? "#e8560f";
 export const channelLabel = (ch: string): string =>
   CHANNEL_LABELS[ch] ?? ch.charAt(0).toUpperCase() + ch.slice(1);
 export const channelShort = (ch: string): string =>

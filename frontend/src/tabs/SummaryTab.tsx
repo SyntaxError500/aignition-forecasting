@@ -55,7 +55,7 @@ export default function SummaryTab({ horizon, budgets }: { horizon: number; budg
             <>
               <button className={btnPrimary} disabled>Working…</button>
               <span className="flex items-center gap-2.5 text-[12.5px] text-dtext2">
-                <span className="animate-pulse-fast h-2 w-2 rounded-full bg-amber" />
+                <span className="animate-pulse-fast h-2 w-2 rounded-full bg-flame" />
                 {stage}
               </span>
             </>

@@ -13,16 +13,17 @@ interface Props {
   onChange: (key: TabKey) => void;
 }
 
+/** Pill-style segmented tab bar (per the dashboard design). */
 export default function TabNav({ active, onChange }: Props) {
   return (
-    <nav className="flex gap-0.5 border-b border-dline px-8">
+    <nav className="mx-8 mt-4 flex w-fit gap-1 rounded-full border border-dline bg-[#f3ecdd] p-1">
       {TABS.map((t) => (
         <button
           key={t.key}
-          className={`-mb-px cursor-pointer border-0 border-b-2 bg-transparent px-4 py-3.5 text-[13px] ${
+          className={`cursor-pointer rounded-full border-0 px-4.5 py-2.5 text-[13px] transition-colors duration-150 ${
             t.key === active
-              ? "border-amber font-semibold text-dtext"
-              : "border-transparent font-medium text-dtab"
+              ? "bg-dtext font-semibold text-dcard"
+              : "bg-transparent font-medium text-dtext2 hover:text-dtext"
           }`}
           onClick={() => onChange(t.key)}
         >

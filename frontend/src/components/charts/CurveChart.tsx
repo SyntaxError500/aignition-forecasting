@@ -65,10 +65,10 @@ export default function CurveChart({ curves, yKey, fmt, labelMode, dashAtCurrent
 
   return (
     <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="mt-4 w-full">
-      <line x1={X0} y1={Y0} x2={X0} y2={Y1} stroke="#2c2e35" />
-      <line x1={X0} y1={Y1} x2={X1} y2={Y1} stroke="#2c2e35" />
+      <line x1={X0} y1={Y0} x2={X0} y2={Y1} stroke="#d9d1c0" />
+      <line x1={X0} y1={Y1} x2={X1} y2={Y1} stroke="#d9d1c0" />
       {dashAtCurrent && (
-        <line x1={currentX} y1={Y0} x2={currentX} y2={Y1} stroke="#2c2e35" strokeDasharray="3 5" />
+        <line x1={currentX} y1={Y0} x2={currentX} y2={Y1} stroke="#d9d1c0" strokeDasharray="3 5" />
       )}
       {curves.map((c) => (
         <path
@@ -92,7 +92,7 @@ export default function CurveChart({ curves, yKey, fmt, labelMode, dashAtCurrent
               cy={py(at[yKey])}
               r={5}
               fill={channelHex(c.channel)}
-              stroke="#0d0e11"
+              stroke="#faf6ef"
               strokeWidth={2}
             />
           );
@@ -102,7 +102,7 @@ export default function CurveChart({ curves, yKey, fmt, labelMode, dashAtCurrent
           key={i}
           x={l.x}
           y={l.y}
-          fill={labelMode === "dot" ? "#e8e9ec" : l.color}
+          fill={labelMode === "dot" ? "#141b33" : l.color}
           fontSize={12}
           fontFamily="IBM Plex Mono"
           textAnchor={l.anchor ?? "start"}
@@ -110,13 +110,13 @@ export default function CurveChart({ curves, yKey, fmt, labelMode, dashAtCurrent
           {l.text}
         </text>
       ))}
-      <text x={X0} y={260} fill="#9a9ea8" fontSize={11} fontFamily="IBM Plex Mono">
+      <text x={X0} y={260} fill="#5a5344" fontSize={11} fontFamily="IBM Plex Mono">
         {xTickLabels[0]}
       </text>
-      <text x={currentX} y={260} fill="#9a9ea8" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="middle">
+      <text x={currentX} y={260} fill="#5a5344" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="middle">
         {xTickLabels[1]}
       </text>
-      <text x={X1} y={260} fill="#9a9ea8" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="end">
+      <text x={X1} y={260} fill="#5a5344" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="end">
         {xTickLabels[2]}
       </text>
     </svg>

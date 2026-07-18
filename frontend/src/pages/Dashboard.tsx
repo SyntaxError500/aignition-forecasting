@@ -65,7 +65,7 @@ export default function Dashboard() {
 
   if (error && !meta) {
     return (
-      <div className="p-12 font-plex bg-dbg text-dtext min-h-screen">
+      <div className="p-12 font-instrument bg-dbg text-dtext min-h-screen">
         <h2 className="text-lg font-semibold">Could not reach the forecast API</h2>
         <p className="text-dtext2 mt-2">{error}</p>
       </div>
@@ -73,7 +73,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-w-[1440px] max-w-[1600px] mx-auto flex min-h-screen bg-dbg text-dtext font-plex">
+    <div className="min-w-[1440px] max-w-[1600px] mx-auto flex min-h-screen bg-dbg text-dtext font-instrument">
       <Sidebar
         open={sidebarOpen}
         meta={meta}

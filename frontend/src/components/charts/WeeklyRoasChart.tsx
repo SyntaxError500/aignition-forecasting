@@ -32,11 +32,11 @@ export default function WeeklyRoasChart({ points, anomalies }: Props) {
 
   return (
     <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="mt-4 w-full">
-      <line x1={X0} y1={Y1} x2={X1} y2={Y1} stroke="#2c2e35" />
+      <line x1={X0} y1={Y1} x2={X1} y2={Y1} stroke="#d9d1c0" />
       {gridValues.map((v) => (
         <g key={v}>
-          <line x1={X0} y1={py(v)} x2={X1} y2={py(v)} stroke="#1e2026" />
-          <text x={X0 - 10} y={py(v) + 4} fill="#7d818c" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="end">
+          <line x1={X0} y1={py(v)} x2={X1} y2={py(v)} stroke="#efe8da" />
+          <text x={X0 - 10} y={py(v) + 4} fill="#8a8271" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="end">
             {v.toFixed(1)}x
           </text>
         </g>
@@ -62,7 +62,7 @@ export default function WeeklyRoasChart({ points, anomalies }: Props) {
           cy={py(a.actual_roas)}
           r={4}
           fill="none"
-          stroke={a.direction === "below" ? "#e8a33d" : "#7fd49a"}
+          stroke={a.direction === "below" ? "#e8560f" : "#1a8f4d"}
           strokeWidth={1.5}
         />
       ))}
@@ -72,7 +72,7 @@ export default function WeeklyRoasChart({ points, anomalies }: Props) {
             key={w}
             x={i === 0 ? X0 : i === 1 ? (X0 + X1) / 2 : X1}
             y={222}
-            fill="#9a9ea8"
+            fill="#5a5344"
             fontSize={11}
             fontFamily="IBM Plex Mono"
             textAnchor={i === 0 ? "start" : i === 1 ? "middle" : "end"}

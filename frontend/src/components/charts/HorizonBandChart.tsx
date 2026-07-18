@@ -18,19 +18,19 @@ export default function HorizonBandChart({ bands }: { bands: HorizonBand[] }) {
 
   return (
     <svg viewBox="0 0 320 150" className="mt-4.5 w-full flex-1">
-      <polygon points={polygon} fill="#e8a33d" opacity={0.14} />
-      <polyline points={upper.join(" ")} fill="none" stroke="#e8a33d" strokeWidth={1.5} opacity={0.5} />
-      <polyline points={lower.join(" ")} fill="none" stroke="#e8a33d" strokeWidth={1.5} opacity={0.5} />
+      <polygon points={polygon} fill="#e8560f" opacity={0.14} />
+      <polyline points={upper.join(" ")} fill="none" stroke="#e8560f" strokeWidth={1.5} opacity={0.5} />
+      <polyline points={lower.join(" ")} fill="none" stroke="#e8560f" strokeWidth={1.5} opacity={0.5} />
       <polyline
         points={XS.map((x) => `${x},${CENTER_Y}`).join(" ")}
-        fill="none" stroke="#e8e9ec" strokeWidth={2} strokeDasharray="4 4"
+        fill="none" stroke="#141b33" strokeWidth={2} strokeDasharray="4 4"
       />
       {bands.map((b, i) => (
         <g key={b.horizon_days}>
-          <text x={XS[i]} y={125} fill="#9a9ea8" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="middle">
+          <text x={XS[i]} y={125} fill="#5a5344" fontSize={11} fontFamily="IBM Plex Mono" textAnchor="middle">
             {b.horizon_days}d
           </text>
-          <text x={XS[i]} y={143} fill="#7d818c" fontSize={10.5} fontFamily="IBM Plex Mono" textAnchor="middle">
+          <text x={XS[i]} y={143} fill="#8a8271" fontSize={10.5} fontFamily="IBM Plex Mono" textAnchor="middle">
             {moneyCompact(b.revenue_p90 - b.revenue_p10)}
           </text>
         </g>
