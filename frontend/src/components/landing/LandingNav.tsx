@@ -105,7 +105,7 @@ export default function LandingNav() {
               Dashboard
             </Link>
             <div className="mt-auto border-t border-sand pt-4 text-[12.5px] leading-normal text-dune">
-              Built for the 2026 hackathon by Team Ignite Labs.
+              Built for the 2026 hackathon by Team Parity Check.
             </div>
           </aside>
         </>
