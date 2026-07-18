@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.api.router import api_router
@@ -38,5 +39,14 @@ app.add_middleware(
 app.include_router(api_router)
 
 if settings.frontend_dist.is_dir():
-    app.mount("/", StaticFiles(directory=settings.frontend_dist, html=True),
-              name="frontend")
+    app.mount("/assets",
+              StaticFiles(directory=settings.frontend_dist / "assets"),
+              name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa(full_path: str) -> FileResponse:
+        """SPA fallback: serve real files, else index.html (client routing)."""
+        candidate = settings.frontend_dist / full_path
+        if full_path and ".." not in full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(settings.frontend_dist / "index.html")

@@ -11,58 +11,44 @@ export default function ChannelBars({ channels }: { channels: ChannelForecast[] 
   return (
     <>
       <div
-        style={{
-          display: "flex", alignItems: "flex-end", gap: 56, height: PLOT_HEIGHT,
-          marginTop: 24, padding: "0 32px", borderBottom: "1px solid var(--border-strong)",
-        }}
+        className="mt-6 flex items-end gap-14 border-b border-dstrong px-8"
+        style={{ height: PLOT_HEIGHT }}
       >
         {channels.map((c) => (
-          <div
-            key={c.channel}
-            style={{ flex: 1, position: "relative", height: "100%" }}
-          >
+          <div key={c.channel} className="relative h-full flex-1">
             <div
-              style={{
-                position: "absolute", bottom: 0, left: "50%", transform: "translateX(-50%)",
-                width: 64, height: `${pctOf(c.revenue_p50)}%`,
-                background: channelColor(c.channel), borderRadius: "5px 5px 0 0", opacity: 0.9,
-              }}
+              className="absolute bottom-0 left-1/2 w-16 -translate-x-1/2 rounded-t-[5px] opacity-90"
+              style={{ height: `${pctOf(c.revenue_p50)}%`, background: channelColor(c.channel) }}
             />
             {/* whisker: vertical line P10 -> P90 with caps */}
             <div
+              className="absolute left-1/2 w-0.5 -translate-x-1/2 bg-dtext"
               style={{
-                position: "absolute", left: "50%", transform: "translateX(-50%)",
                 bottom: `${pctOf(c.revenue_p10)}%`,
                 height: `${pctOf(c.revenue_p90) - pctOf(c.revenue_p10)}%`,
-                width: 2, background: "var(--text)",
               }}
             />
             {[c.revenue_p10, c.revenue_p90].map((v, i) => (
               <div
                 key={i}
-                style={{
-                  position: "absolute", left: "50%", transform: "translateX(-50%)",
-                  bottom: `${pctOf(v)}%`, width: 14, height: 2, background: "var(--text)",
-                }}
+                className="absolute left-1/2 h-0.5 w-3.5 -translate-x-1/2 bg-dtext"
+                style={{ bottom: `${pctOf(v)}%` }}
               />
             ))}
             <div
-              style={{
-                position: "absolute", left: "50%", transform: "translateX(-50%)",
-                bottom: `calc(${pctOf(c.revenue_p90)}% + 8px)`,
-                font: "600 13px var(--mono)", whiteSpace: "nowrap",
-              }}
+              className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[13px] font-semibold"
+              style={{ bottom: `calc(${pctOf(c.revenue_p90)}% + 8px)` }}
             >
               {moneyCompact(c.revenue_p50)}
             </div>
           </div>
         ))}
       </div>
-      <div style={{ display: "flex", gap: 56, padding: "0 32px", marginTop: 10 }}>
+      <div className="mt-2.5 flex gap-14 px-8">
         {channels.map((c) => (
-          <div key={c.channel} style={{ flex: 1, textAlign: "center" }}>
-            <div style={{ fontSize: 12.5, fontWeight: 500 }}>{channelShort(c.channel)}</div>
-            <div style={{ font: "11px var(--mono)", color: "var(--muted)" }}>
+          <div key={c.channel} className="flex-1 text-center">
+            <div className="text-[12.5px] font-medium">{channelShort(c.channel)}</div>
+            <div className="font-mono text-[11px] text-dmuted">
               {rangeCompact(c.revenue_p10, c.revenue_p90)}
             </div>
           </div>

@@ -15,11 +15,15 @@ interface Props {
 
 export default function TabNav({ active, onChange }: Props) {
   return (
-    <nav className="tabs">
+    <nav className="flex gap-0.5 border-b border-dline px-8">
       {TABS.map((t) => (
         <button
           key={t.key}
-          className={t.key === active ? "active" : ""}
+          className={`-mb-px cursor-pointer border-0 border-b-2 bg-transparent px-4 py-3.5 text-[13px] ${
+            t.key === active
+              ? "border-amber font-semibold text-dtext"
+              : "border-transparent font-medium text-dtab"
+          }`}
           onClick={() => onChange(t.key)}
         >
           {t.label}

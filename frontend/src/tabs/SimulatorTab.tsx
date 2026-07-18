@@ -2,6 +2,7 @@ import CurveChart from "../components/charts/CurveChart";
 import { useCachedFetch } from "../hooks/useCachedFetch";
 import { budgetKey, postCurves } from "../lib/api";
 import { channelColor, channelLabel, moneyCompact, roas } from "../lib/format";
+import { card, cardSub, cardTitle, skeleton } from "../lib/tw";
 import type { Budgets, ChannelCurve } from "../types";
 
 /** Marginal return per extra dollar from current budget to 2x — for the notes. */
@@ -28,12 +29,12 @@ export default function SimulatorTab({ horizon, budgets }: { horizon: number; bu
     () => postCurves(horizon, budgets),
   );
 
-  if (error) return <div className="card">Could not load response curves: {error}</div>;
+  if (error) return <div className={card}>Could not load response curves: {error}</div>;
   if (!data) {
     return (
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-        <div className="skeleton" style={{ height: 380 }} />
-        <div className="skeleton" style={{ height: 380 }} />
+      <div className="grid grid-cols-2 gap-4">
+        <div className={skeleton} style={{ height: 380 }} />
+        <div className={skeleton} style={{ height: 380 }} />
       </div>
     );
   }
@@ -41,10 +42,10 @@ export default function SimulatorTab({ horizon, budgets }: { horizon: number; bu
   const { best, worst } = curveNotes(data.curves);
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-      <div className="card">
-        <div className="card-title">Revenue response curves</div>
-        <div className="card-sub">
+    <div className="grid grid-cols-2 gap-4">
+      <div className={card}>
+        <div className={cardTitle}>Revenue response curves</div>
+        <div className={cardSub}>
           Projected {horizon}-day revenue as spend scales · dot marks current budget
         </div>
         <CurveChart
@@ -54,15 +55,15 @@ export default function SimulatorTab({ horizon, budgets }: { horizon: number; bu
           labelMode="dot"
           xTickLabels={["0.5x", "current", "2.0x spend"]}
         />
-        <p className="chart-note">
+        <p className="mt-3 text-xs leading-normal text-dtext2">
           {channelLabel(best.channel)} has the most headroom past its current
           budget. {channelLabel(worst.channel)}'s curve flattens early — extra
           spend buys little revenue.
         </p>
       </div>
-      <div className="card">
-        <div className="card-title">ROAS vs. budget multiplier</div>
-        <div className="card-sub">Diminishing returns as budgets scale from 0.5x to 2.0x</div>
+      <div className={card}>
+        <div className={cardTitle}>ROAS vs. budget multiplier</div>
+        <div className={cardSub}>Diminishing returns as budgets scale from 0.5x to 2.0x</div>
         <CurveChart
           curves={data.curves}
           yKey="roas_p50"
@@ -71,27 +72,22 @@ export default function SimulatorTab({ horizon, budgets }: { horizon: number; bu
           dashAtCurrent
           xTickLabels={["0.5x", "1.0x (current)", "2.0x"]}
         />
-        <p className="chart-note">
+        <p className="mt-3 text-xs leading-normal text-dtext2">
           Every channel loses efficiency as budget grows. At double budget,{" "}
           {channelLabel(worst.channel)}'s ROAS is {roas(worst.roas2x)}.
         </p>
       </div>
-      <div
-        className="card"
-        style={{
-          gridColumn: "1 / -1", display: "flex", gap: 24, alignItems: "center",
-          padding: "14px 20px", fontSize: 12.5, color: "var(--text-2)",
-        }}
-      >
+      <div className={`${card} col-span-full flex items-center gap-6 px-5 py-3.5 text-[12.5px] text-dtext2`}>
         {data.curves.map((c) => (
-          <span className="legend" key={c.channel}>
-            <span className="item">
-              <span className="swatch" style={{ background: channelColor(c.channel) }} />
-              {channelLabel(c.channel)}
-            </span>
+          <span className="flex items-center gap-1.5" key={c.channel}>
+            <span
+              className="h-[3px] w-4 rounded-sm"
+              style={{ background: channelColor(c.channel) }}
+            />
+            {channelLabel(c.channel)}
           </span>
         ))}
-        <span style={{ marginLeft: "auto" }}>
+        <span className="ml-auto">
           Curves come from the trained model with spend as an input feature.
         </span>
       </div>

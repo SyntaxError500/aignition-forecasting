@@ -64,7 +64,7 @@ export default function CurveChart({ curves, yKey, fmt, labelMode, dashAtCurrent
   }
 
   return (
-    <svg viewBox={`0 0 ${VB_W} ${VB_H}`} style={{ width: "100%", marginTop: 16 }}>
+    <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="mt-4 w-full">
       <line x1={X0} y1={Y0} x2={X0} y2={Y1} stroke="#2c2e35" />
       <line x1={X0} y1={Y1} x2={X1} y2={Y1} stroke="#2c2e35" />
       {dashAtCurrent && (

@@ -32,9 +32,9 @@ export function longDate(iso: string): string {
 }
 
 export const CHANNEL_COLORS: Record<string, string> = {
-  google: "var(--google)",
-  meta: "var(--meta)",
-  microsoft: "var(--microsoft)",
+  google: "var(--color-google)",
+  meta: "var(--color-metac)",
+  microsoft: "var(--color-microsoft)",
 };
 
 export const CHANNEL_HEX: Record<string, string> = {

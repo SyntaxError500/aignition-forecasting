@@ -2,6 +2,7 @@ import MetricCard from "../components/MetricCard";
 import { useCachedFetch } from "../hooks/useCachedFetch";
 import { budgetKey, postAllocation } from "../lib/api";
 import { channelColor, channelLabel, money, pct } from "../lib/format";
+import { card, cardTitle, skeleton, table, tdNum, tdTxt, th, thNum } from "../lib/tw";
 import type { Budgets } from "../types";
 
 export default function AllocationTab({ horizon, budgets }: { horizon: number; budgets: Budgets }) {
@@ -10,21 +11,21 @@ export default function AllocationTab({ horizon, budgets }: { horizon: number; b
     () => postAllocation(horizon, budgets),
   );
 
-  if (error) return <div className="card">Could not load the allocation: {error}</div>;
+  if (error) return <div className={card}>Could not load the allocation: {error}</div>;
   if (!data) {
     return (
       <>
-        <div className="metric-grid-3">
-          {[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 104 }} />)}
+        <div className="grid grid-cols-3 gap-4">
+          {[0, 1, 2].map((i) => <div key={i} className={skeleton} style={{ height: 104 }} />)}
         </div>
-        <div className="skeleton" style={{ height: 260 }} />
+        <div className={skeleton} style={{ height: 260 }} />
       </>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <div className="metric-grid-3">
+    <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-3 gap-4">
         <MetricCard label="Revenue at current split" value={money(data.current_revenue_p50)} />
         <MetricCard label="Revenue at suggested split" value={money(data.optimal_revenue_p50)} />
         <MetricCard
@@ -36,46 +37,45 @@ export default function AllocationTab({ horizon, budgets }: { horizon: number; b
         />
       </div>
 
-      <div className="card">
-        <div className="card-title" style={{ marginBottom: 14 }}>Current vs. suggested budget</div>
-        <table className="data">
+      <div className={card}>
+        <div className={`${cardTitle} mb-3.5`}>Current vs. suggested budget</div>
+        <table className={table}>
           <thead>
             <tr>
-              <th>Channel</th>
-              <th className="num">Current budget</th>
-              <th className="num">Suggested budget</th>
-              <th className="num">Change</th>
-              <th>Rationale</th>
+              <th className={th}>Channel</th>
+              <th className={thNum}>Current budget</th>
+              <th className={thNum}>Suggested budget</th>
+              <th className={thNum}>Change</th>
+              <th className={th}>Rationale</th>
             </tr>
           </thead>
           <tbody>
             {data.channels.map((c) => (
               <tr key={c.channel}>
-                <td className="txt">
-                  <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span className="chip" style={{ background: channelColor(c.channel) }} />
+                <td className={tdTxt}>
+                  <span className="flex items-center gap-2">
+                    <span
+                      className="h-2 w-2 rounded-sm"
+                      style={{ background: channelColor(c.channel) }}
+                    />
                     {channelLabel(c.channel)}
                   </span>
                 </td>
-                <td className="num">{money(c.current)}</td>
-                <td className="num">{money(c.suggested)}</td>
-                <td className={`num ${c.change_pct >= 0 ? "pos" : "neg"}`}>
+                <td className={tdNum}>{money(c.current)}</td>
+                <td className={tdNum}>{money(c.suggested)}</td>
+                <td className={`${tdNum} ${c.change_pct >= 0 ? "text-pos" : "text-neg"}`}>
                   {pct(c.change_pct, 0)}{c.at_guardrail ? " (capped)" : ""}
                 </td>
-                <td className="txt" style={{ color: "var(--text-2)", fontSize: 12 }}>
-                  {c.rationale}
-                </td>
+                <td className={`${tdTxt} text-xs text-dtext2`}>{c.rationale}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="card" style={{ padding: "18px 24px" }}>
-        <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-          About the ±40% guardrails
-        </div>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: "var(--text-2)", maxWidth: 900 }}>
+      <div className={`${card} px-6 py-4.5`}>
+        <div className="mb-1.5 text-[13px] font-semibold">About the ±40% guardrails</div>
+        <p className="m-0 max-w-[900px] text-[12.5px] leading-relaxed text-dtext2">
           Suggested changes are capped at ±40% of each channel's current budget.
           Response curves are only reliable near spend levels we have actually
           observed, and abrupt budget swings destabilize platform bidding

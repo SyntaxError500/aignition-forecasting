@@ -68,7 +68,7 @@ Frontend development (hot reload; proxies /api to :8000):
 cd frontend && npm run dev
 ```
 
-The legacy Streamlit prototype is still available: `streamlit run app.py`.
+Routes: `/` is the landing page, `/dashboard` is the forecasting dashboard.
 
 Optional (for LLM narratives — the app works with zero keys via a template
 fallback). Put keys in a `.env` at the repo root (gitignored, see
@@ -106,8 +106,7 @@ clean unpickling.
 | `src/anomaly.py` | ROAS anomaly & regime-shift detection |
 | `src/ai_narrative.py` | LLM causal summaries (demo path ONLY — never in scoring) |
 | `backend/` | FastAPI app: routers → services → model store (demo path ONLY) |
-| `frontend/` | React + TypeScript dashboard (Vite), served by the API |
-| `app.py` | Legacy Streamlit dashboard (demo path ONLY) |
+| `frontend/` | React + TypeScript site (Vite + Tailwind): landing + dashboard |
 | `docs/` | [Methodology](docs/methodology.md) · [Architecture](docs/architecture.md) |
 
 ## Method in one paragraph

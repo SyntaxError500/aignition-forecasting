@@ -1,9 +1,8 @@
 import MetricCard from "../components/MetricCard";
 import ChannelBars from "../components/charts/ChannelBars";
 import HorizonBandChart from "../components/charts/HorizonBandChart";
-import {
-  channelColor, channelShort, money, pct, rangeCompact, roas,
-} from "../lib/format";
+import { channelColor, channelShort, money, pct, rangeCompact, roas } from "../lib/format";
+import { card, cardSub, cardTitle, skeleton, table, tdNum, tdTxt, th, thNum } from "../lib/tw";
 import type { Forecast, Meta } from "../types";
 
 interface Props {
@@ -13,19 +12,15 @@ interface Props {
   horizon: number;
 }
 
-function Skeleton({ height }: { height: number }) {
-  return <div className="skeleton" style={{ height }} />;
-}
-
 export default function ForecastTab({ meta, forecast, loading, horizon }: Props) {
   if (!forecast || !meta) {
     return (
       <>
-        <div className="metric-grid-4">
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} height={104} />)}
+        <div className="grid grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => <div key={i} className={skeleton} style={{ height: 104 }} />)}
         </div>
-        <Skeleton height={360} />
-        <Skeleton height={300} />
+        <div className={skeleton} style={{ height: 360 }} />
+        <div className={skeleton} style={{ height: 300 }} />
       </>
     );
   }
@@ -34,8 +29,8 @@ export default function ForecastTab({ meta, forecast, loading, horizon }: Props)
   const coverage = Math.round(meta.calibration.inside * 100);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24, opacity: loading ? 0.6 : 1 }}>
-      <div className="metric-grid-4">
+    <div className={`flex flex-col gap-6 ${loading ? "opacity-60" : ""}`}>
+      <div className="grid grid-cols-4 gap-4">
         <MetricCard
           label={`Projected revenue · ${horizon} days`}
           value={money(t.revenue_p50)}
@@ -58,51 +53,51 @@ export default function ForecastTab({ meta, forecast, loading, horizon }: Props)
         />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 16 }}>
-        <div className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-            <div className="card-title">Revenue forecast by channel</div>
-            <div className="card-sub">Whiskers show P10–P90</div>
+      <div className="grid grid-cols-[1fr_380px] gap-4">
+        <div className={card}>
+          <div className="flex items-baseline justify-between">
+            <div className={cardTitle}>Revenue forecast by channel</div>
+            <div className="text-[11.5px] text-dmuted">Whiskers show P10–P90</div>
           </div>
           <ChannelBars channels={forecast.by_channel} />
         </div>
-        <div className="card" style={{ display: "flex", flexDirection: "column" }}>
-          <div className="card-title">Uncertainty over longer horizons</div>
-          <div className="card-sub">P10–P90 revenue range at each horizon</div>
+        <div className={`${card} flex flex-col`}>
+          <div className={cardTitle}>Uncertainty over longer horizons</div>
+          <div className={cardSub}>P10–P90 revenue range at each horizon</div>
           <HorizonBandChart bands={meta.horizon_bands} />
-          <p style={{ margin: "14px 0 0", fontSize: 11.5, lineHeight: 1.5, color: "var(--text-2)" }}>
-            Ranges are back-tested: {coverage}% of actual outcomes landed inside the
-            stated P10–P90 band.
+          <p className="mt-3.5 text-[11.5px] leading-normal text-dtext2">
+            Ranges are back-tested: {coverage}% of actual outcomes landed inside
+            the stated P10–P90 band.
           </p>
         </div>
       </div>
 
-      <div className="card">
-        <div className="card-title" style={{ marginBottom: 14 }}>Forecast by campaign type</div>
-        <table className="data">
+      <div className={card}>
+        <div className={`${cardTitle} mb-3.5`}>Forecast by campaign type</div>
+        <table className={table}>
           <thead>
             <tr>
-              <th>Campaign type</th>
-              <th>Channel</th>
-              <th className="num">Budget</th>
-              <th className="num">Forecast revenue</th>
-              <th className="num">P10–P90</th>
-              <th className="num">ROAS</th>
+              <th className={th}>Campaign type</th>
+              <th className={th}>Channel</th>
+              <th className={thNum}>Budget</th>
+              <th className={thNum}>Forecast revenue</th>
+              <th className={thNum}>P10–P90</th>
+              <th className={thNum}>ROAS</th>
             </tr>
           </thead>
           <tbody>
             {forecast.groups.map((g) => (
               <tr key={`${g.channel}-${g.campaign_type}`}>
-                <td className="txt">{g.campaign_type}</td>
-                <td className="txt" style={{ color: channelColor(g.channel) }}>
+                <td className={tdTxt}>{g.campaign_type}</td>
+                <td className={tdTxt} style={{ color: channelColor(g.channel) }}>
                   {channelShort(g.channel)}
                 </td>
-                <td className="num">{money(g.spend)}</td>
-                <td className="num">{money(g.revenue_p50)}</td>
-                <td className="num" style={{ color: "var(--text-2)" }}>
+                <td className={tdNum}>{money(g.spend)}</td>
+                <td className={tdNum}>{money(g.revenue_p50)}</td>
+                <td className={`${tdNum} text-dtext2`}>
                   {rangeCompact(g.revenue_p10, g.revenue_p90)}
                 </td>
-                <td className="num">{roas(g.roas_p50)}</td>
+                <td className={tdNum}>{roas(g.roas_p50)}</td>
               </tr>
             ))}
           </tbody>

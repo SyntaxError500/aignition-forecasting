@@ -1,5 +1,6 @@
 import { exportCsvUrl } from "../lib/api";
 import { longDate } from "../lib/format";
+import { btnGhost, btnPrimary, iconBtn } from "../lib/tw";
 import type { Budgets, Meta } from "../types";
 
 interface Props {
@@ -13,10 +14,10 @@ interface Props {
 
 export default function Header({ meta, horizon, budgets, sidebarOpen, onToggleSidebar, onRerun }: Props) {
   return (
-    <header className="header">
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+    <header className="flex items-center justify-between border-b border-dline px-8 py-5">
+      <div className="flex items-center gap-3.5">
         <button
-          className="icon-btn"
+          className={iconBtn}
           title={sidebarOpen ? "Hide scenario panel" : "Show scenario panel"}
           aria-label={sidebarOpen ? "Hide scenario panel" : "Show scenario panel"}
           onClick={onToggleSidebar}
@@ -27,18 +28,18 @@ export default function Header({ meta, horizon, budgets, sidebarOpen, onToggleSi
           </svg>
         </button>
         <div>
-          <h1>Revenue forecast</h1>
-          <div className="sub">
+          <h1 className="m-0 text-lg font-semibold tracking-[-0.01em]">Revenue forecast</h1>
+          <div className="mt-0.5 text-xs text-dmuted">
             Google · Meta · Microsoft
             {meta ? ` — data through ${longDate(meta.last_data_date)}` : ""}
           </div>
         </div>
       </div>
-      <div style={{ display: "flex", gap: 10 }}>
-        <a className="btn-ghost" style={{ display: "inline-block" }} href={exportCsvUrl(horizon, budgets)}>
+      <div className="flex gap-2.5">
+        <a className={`${btnGhost} inline-block`} href={exportCsvUrl(horizon, budgets)}>
           Export CSV
         </a>
-        <button className="btn-primary" onClick={onRerun}>
+        <button className={btnPrimary} onClick={onRerun}>
           Re-run forecast
         </button>
       </div>

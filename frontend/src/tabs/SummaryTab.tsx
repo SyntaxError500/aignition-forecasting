@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { postNarrative } from "../lib/api";
+import { btnGhost, btnPrimary, card } from "../lib/tw";
 import type { Budgets, Narrative } from "../types";
 
 const STAGES = [
@@ -41,42 +42,42 @@ export default function SummaryTab({ horizon, budgets }: { horizon: number; budg
   };
 
   return (
-    <div style={{ maxWidth: 820, display: "flex", flexDirection: "column", gap: 20 }}>
-      <div className="card" style={{ padding: "24px 28px" }}>
-        <div style={{ fontSize: 15, fontWeight: 600 }}>Plain-language summary</div>
-        <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.6, color: "var(--text-2)" }}>
+    <div className="flex max-w-[820px] flex-col gap-5">
+      <div className={`${card} px-7 py-6`}>
+        <div className="text-[15px] font-semibold">Plain-language summary</div>
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-dtext2">
           Generates a written recap of the current forecast, budget suggestions,
           and risks — suitable for pasting into an email or weekly report. Takes
           about ten seconds.
         </p>
-        <div style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 14 }}>
+        <div className="mt-4.5 flex items-center gap-3.5">
           {phase === "loading" ? (
             <>
-              <button className="btn-primary" disabled>Working…</button>
-              <span className="stage">
-                <span className="dot" />
+              <button className={btnPrimary} disabled>Working…</button>
+              <span className="flex items-center gap-2.5 text-[12.5px] text-dtext2">
+                <span className="animate-pulse-fast h-2 w-2 rounded-full bg-amber" />
                 {stage}
               </span>
             </>
           ) : phase === "done" ? (
-            <button className="btn-ghost" onClick={generate}>Regenerate</button>
+            <button className={btnGhost} onClick={generate}>Regenerate</button>
           ) : (
-            <button className="btn-primary" onClick={generate}>Generate summary</button>
+            <button className={btnPrimary} onClick={generate}>Generate summary</button>
           )}
           {phase === "error" && (
-            <span style={{ fontSize: 12.5, color: "var(--neg)" }}>
-              Generation failed: {error}
-            </span>
+            <span className="text-[12.5px] text-neg">Generation failed: {error}</span>
           )}
         </div>
       </div>
 
       {phase === "done" && result && (
-        <div className="card" style={{ padding: "24px 28px" }}>
-          <p className="summary-text">{result.text}</p>
-          <div className="summary-footer">
+        <div className={`${card} px-7 py-6`}>
+          <p className="m-0 whitespace-pre-line text-[13.5px] leading-[1.75] text-dbody">
+            {result.text}
+          </p>
+          <div className="mt-4.5 flex justify-between border-t border-dline pt-3.5 text-[11.5px] text-dmuted">
             <span>Provider: {result.provider}</span>
-            <span className="mono">Generated {result.generated_at}</span>
+            <span className="font-mono">Generated {result.generated_at}</span>
           </div>
         </div>
       )}

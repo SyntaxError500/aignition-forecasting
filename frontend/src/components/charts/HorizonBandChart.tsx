@@ -17,7 +17,7 @@ export default function HorizonBandChart({ bands }: { bands: HorizonBand[] }) {
   const polygon = [...upper, ...[...lower].reverse()].join(" ");
 
   return (
-    <svg viewBox="0 0 320 150" style={{ width: "100%", marginTop: 18, flex: 1 }}>
+    <svg viewBox="0 0 320 150" className="mt-4.5 w-full flex-1">
       <polygon points={polygon} fill="#e8a33d" opacity={0.14} />
       <polyline points={upper.join(" ")} fill="none" stroke="#e8a33d" strokeWidth={1.5} opacity={0.5} />
       <polyline points={lower.join(" ")} fill="none" stroke="#e8a33d" strokeWidth={1.5} opacity={0.5} />
