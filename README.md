@@ -1,6 +1,6 @@
 # Presage 3.0 — Probabilistic Revenue & ROAS Forecasting
 
-**Team SyntaxError · LNMIIT Jaipur**
+**Parity Check · LNMIIT Jaipur**
 
 A probabilistic revenue & ROAS forecasting utility for e-commerce digital
 marketing agencies. Ingests channel-level ad data (Google, Meta, Microsoft),
